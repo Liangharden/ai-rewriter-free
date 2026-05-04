@@ -53,19 +53,6 @@
             min-height: 100px;
             white-space: pre-wrap;
         }
-        .tg {
-            margin-top: 20px;
-            text-align: center;
-            color: #333;
-        }
-        .tg a {
-            color: #007bff;
-            font-weight: bold;
-            text-decoration: none;
-        }
-        .tg a:hover {
-            text-decoration: underline;
-        }
         .limit {
             color: #666;
             font-size: 14px;
@@ -82,24 +69,15 @@
         <div class="result" id="result"></div>
     </div>
 
-    <div class="tg">
-        Unlimited use & API Key → Telegram: 
-        <a href=" " target="_blank">@YourTGUsername</a >
-    </div>
-
     <script>
         let count = 0;
         const MAX_FREE_USE = 3;
-        // --------------------------
-        // 
-        const OPENROUTER_API_KEY = "你的OpenRouter_API_Key";
         const OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions";
-        // --------------------------
 
         async function rewrite() {
             if (count >= MAX_FREE_USE) {
                 document.getElementById("result").innerText = 
-                    "Daily limit reached. DM Telegram for unlimited.";
+                    "Daily limit reached. Please try again tomorrow.";
                 return;
             }
 
@@ -114,28 +92,21 @@
             document.getElementById("result").innerText = "Processing...";
 
             try {
-                const res = await fetch(OPENROUTER_API_URL, {
+                const res = await fetch("/api/rewrite", {
                     method: "POST",
                     headers: {
-                        "Content-Type": "application/json",
-                        "Authorization": "Bearer " + OPENROUTER_API_KEY,
-                        "HTTP-Referer": "https://ai-paraphraser.vercel.app"
+                        "Content-Type": "application/json"
                     },
-                    body: JSON.stringify({
-                        model: "openai/gpt-3.5-turbo",
-                        messages: [
-                            {role: "user", content: "Paraphrase this text: " + text}
-                        ]
-                    })
+                    body: JSON.stringify({ text: text })
                 });
 
                 const data = await res.json();
-                const output = data.choices?.[0]?.message?.content || "Error: Failed to get response.";
+                const output = data.result || "Error: Failed to get response.";
                 document.getElementById("result").innerText = output;
                 count++;
             } catch (err) {
                 document.getElementById("result").innerText = 
-                    "Error: " + err.message + "\nCheck your API key.";
+                    "Error: " + err.message + "\nCheck your API key and try again.";
             } finally {
                 btn.disabled = false;
             }
